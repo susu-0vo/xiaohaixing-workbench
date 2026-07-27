@@ -396,7 +396,8 @@ table .num-input{text-align:center;width:50px;}
     <!-- 面试分解器 -->
     <div class="card">
       <div class="card-title">
-        <span class="emoji">📚</span>小学教资面试分解器
+        <span class="emoji">📚</span><span id="interviewTitle" style="cursor:pointer;">小学教资面试分解器</span>
+        <span class="sub" id="interviewEditBtn" style="cursor:pointer;color:var(--blue-deep);">✏️ 编辑</span>
       </div>
       <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
         🎯 每天只完成一点点，看到进度就会安心 💖
@@ -482,6 +483,25 @@ table .num-input{text-align:center;width:50px;}
           <button class="btn btn-blue btn-sm" id="addMetricBtn">➕</button>
         </div>
         <div id="metricChart"></div>
+      </div>
+    </div>
+
+    <!-- 设置与数据管理 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="emoji">⚙️</span>设置与数据
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:12px;">
+        💾 备份你的数据，换手机时可以恢复
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-blue btn-sm" id="exportBtn">📤 导出备份</button>
+        <button class="btn btn-ghost btn-sm" id="importBtn">📥 导入恢复</button>
+        <button class="btn btn-ghost btn-sm" id="clearDataBtn" style="color:#E57373;">🗑 清空数据</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+      <div style="margin-top:12px;font-size:11px;color:var(--text-faint);line-height:1.6;">
+        💡 导出会下载一个JSON文件，建议存到iCloud云盘或发给自己的微信收藏。换手机后用「导入恢复」即可。
       </div>
     </div>
   </div>
@@ -899,19 +919,32 @@ function renderWeekly(){
   }).join('');
 }
 
-/* ---------- 自我提升 · 面试分解器 ---------- */
-const interviewModules=[
+/* ---------- 自我提升 · 面试分解器（可编辑版） ---------- */
+const DEFAULT_INTERVIEW_MODULES=[
   {name:'结构化问答',emoji:'🎯',tasks:['自我认知类','教育热点类','应急应变类','人际关系类','组织管理类','综合分析类']},
   {name:'试讲准备',emoji:'📝',tasks:['导入设计','新授环节','巩固练习','小结作业','板书设计','试讲演练（计时）']},
   {name:'答辩准备',emoji:'💬',tasks:['教育理念题','专业知识题','教学设计反思','个人经历题','模拟答辩练习']}
 ];
+const DEFAULT_INTERVIEW_TITLE='小学教资面试分解器';
+
+function getInterviewModules(){
+  return store.get('xhx_interview_modules', DEFAULT_INTERVIEW_MODULES);
+}
+function getInterviewTitle(){
+  return store.get('xhx_interview_title', DEFAULT_INTERVIEW_TITLE);
+}
+
 function getInterviewProgress(){
   const progress=store.get('xhx_interview_progress',{});
+  const modules=getInterviewModules();
   let total=0,done=0;
-  interviewModules.forEach(m=>m.tasks.forEach(t=>{ total++; if(progress[m.name+'|'+t]) done++; }));
-  return {total,done,pct:Math.round(done/total*100)};
+  modules.forEach(m=>m.tasks.forEach(t=>{ total++; if(progress[m.name+'|'+t]) done++; }));
+  return {total,done,pct:total>0?Math.round(done/total*100):0};
 }
 function renderInterview(){
+  const modules=getInterviewModules();
+  const title=getInterviewTitle();
+  $('interviewTitle').textContent=title;
   const progress=store.get('xhx_interview_progress',{});
   const {total,done,pct}=getInterviewProgress();
   $('interviewProgressText').textContent=pct+'%';
@@ -921,7 +954,7 @@ function renderInterview(){
   let todayTask=store.get(todayKey,null);
   if(!todayTask){
     const allTasks=[];
-    interviewModules.forEach(m=>m.tasks.forEach(t=>{ if(!progress[m.name+'|'+t]) allTasks.push({module:m.name,task:t,emoji:m.emoji}); }));
+    modules.forEach(m=>m.tasks.forEach(t=>{ if(!progress[m.name+'|'+t]) allTasks.push({module:m.name,task:t,emoji:m.emoji}); }));
     if(allTasks.length>0){ todayTask=allTasks[Math.floor(Math.random()*allTasks.length)]; store.set(todayKey,todayTask); }
   }
   if(todayTask){
@@ -943,10 +976,10 @@ function renderInterview(){
     $('interviewToday').innerHTML=`<div style="text-align:center;color:var(--pink-deep);">🎉 全部完成啦！你太棒了！(｡•̀ᴗ-)✧</div>`;
   }
   // 模块列表
-  $('interviewModules').innerHTML=interviewModules.map(m=>{
+  $('interviewModules').innerHTML=modules.map((m,mi)=>{
     const mDone=m.tasks.filter(t=>progress[m.name+'|'+t]).length;
-    return `<div style="margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    return `<div style="margin-bottom:14px;padding:10px;background:var(--bg);border-radius:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong style="font-size:14px;">${m.emoji} ${m.name}</strong>
         <span class="tag tag-blue">${mDone}/${m.tasks.length}</span>
       </div>
@@ -967,6 +1000,112 @@ function renderInterview(){
       renderInterview();
     };
   });
+}
+
+/* 面试分解器编辑器 */
+function openInterviewEditor(){
+  let modules=JSON.parse(JSON.stringify(getInterviewModules()));
+  let title=getInterviewTitle();
+  const html=`
+    <div style="margin-bottom:12px;">
+      <label class="label">📝 目标标题</label>
+      <input class="input" id="editInterviewTitle" value="${title}" placeholder="例如：考编准备 / 考研复习">
+    </div>
+    <div id="moduleEditorList"></div>
+    <button class="btn btn-ghost btn-sm btn-block" id="addModuleBtn" style="margin-top:8px;">➕ 添加新模块</button>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--pink-light);">
+      <button class="btn btn-ghost btn-sm btn-block" id="resetProgressBtn" style="color:#E57373;">🔄 重置所有进度（保留模块结构）</button>
+      <button class="btn btn-ghost btn-sm btn-block" id="resetAllBtn" style="color:#E57373;margin-top:6px;">♻️ 恢复默认模块（清空全部）</button>
+    </div>
+  `;
+  const mask=showModal('✏️ 编辑分解器', html, (m)=>{
+    const newTitle=m.querySelector('#editInterviewTitle').value.trim() || DEFAULT_INTERVIEW_TITLE;
+    store.set('xhx_interview_title', newTitle);
+    // 收集模块数据
+    const newModules=[];
+    m.querySelectorAll('.module-block').forEach(block=>{
+      const name=block.querySelector('.module-name').value.trim();
+      const emoji=block.querySelector('.module-emoji').value || '📚';
+      const tasks=[...block.querySelectorAll('.task-input')].map(i=>i.value.trim()).filter(Boolean);
+      if(name && tasks.length>0) newModules.push({name,emoji,tasks});
+    });
+    if(newModules.length===0){ toast('至少保留一个模块哦 💕'); return; }
+    store.set('xhx_interview_modules', newModules);
+    renderInterview();
+    toast('分解器已更新 ✨');
+  });
+  mask.querySelector('#modalOk').textContent='保存';
+  mask.querySelector('#modalCancel').textContent='取消';
+
+  const renderModuleList=()=>{
+    const list=mask.querySelector('#moduleEditorList');
+    const emojis=['🎯','📝','💬','📖','✏️','🧠','💡','🌟','📚','✨','🔤','🧩'];
+    list.innerHTML=modules.map((m,mi)=>`
+      <div class="module-block" style="background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
+          <select class="module-emoji" style="width:50px;font-size:18px;text-align:center;">${emojis.map(e=>`<option value="${e}" ${e===m.emoji?'selected':''}>${e}</option>`).join('')}</select>
+          <input class="input module-name" value="${m.name}" placeholder="模块名" style="flex:1;">
+          <button class="btn btn-ghost btn-sm" data-del-module="${mi}" style="color:#E57373;">✕</button>
+        </div>
+        <div class="tasks-container">
+          ${m.tasks.map((t,ti)=>`
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input class="input task-input" value="${t.replace(/"/g,'&quot;')}" placeholder="任务名" style="flex:1;font-size:13px;">
+              <button class="btn btn-ghost btn-sm" data-del-task="${mi}|${ti}" style="color:#E57373;">✕</button>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-ghost btn-sm" data-add-task="${mi}" style="font-size:12px;padding:4px 10px;">➕ 任务</button>
+      </div>
+    `).join('');
+    // 绑定删除模块
+    list.querySelectorAll('[data-del-module]').forEach(b=>b.onclick=()=>{
+      if(modules.length<=1){ toast('至少保留一个模块哦 💕'); return; }
+      modules.splice(parseInt(b.dataset.delModule),1);
+      renderModuleList();
+    });
+    // 删除任务
+    list.querySelectorAll('[data-del-task]').forEach(b=>{
+      b.onclick=()=>{
+        const [mi,ti]=b.dataset.delTask.split('|').map(Number);
+        modules[mi].tasks.splice(ti,1);
+        renderModuleList();
+      };
+    });
+    // 添加任务
+    list.querySelectorAll('[data-add-task]').forEach(b=>{
+      b.onclick=()=>{
+        modules[parseInt(b.dataset.addTask)].tasks.push('');
+        renderModuleList();
+      };
+    });
+  };
+  renderModuleList();
+  mask.querySelector('#addModuleBtn').onclick=()=>{
+    modules.push({name:'新模块',emoji:'📚',tasks:['任务一']});
+    renderModuleList();
+  };
+  mask.querySelector('#resetProgressBtn').onclick=()=>{
+    showConfirm('重置进度', '确定清空所有任务的完成进度吗？模块和任务会保留，只是进度归零。', ()=>{
+      store.del('xhx_interview_progress');
+      // 清除今日推荐
+      const keys=Object.keys(localStorage).filter(k=>k.startsWith('xhx_interview_today_'));
+      keys.forEach(k=>localStorage.removeItem(k));
+      toast('进度已重置，重新出发吧 ✨');
+    });
+  };
+  mask.querySelector('#resetAllBtn').onclick=()=>{
+    showConfirm('恢复默认', '确定恢复到默认的小学教资面试模块吗？这会清空你自定义的模块和所有进度。', ()=>{
+      store.del('xhx_interview_modules');
+      store.del('xhx_interview_progress');
+      store.del('xhx_interview_title');
+      modules=JSON.parse(JSON.stringify(DEFAULT_INTERVIEW_MODULES));
+      title=DEFAULT_INTERVIEW_TITLE;
+      mask.querySelector('#editInterviewTitle').value=title;
+      renderModuleList();
+      toast('已恢复默认 ✨');
+    });
+  };
 }
 
 /* ---------- 自我提升 · 特教案例库 ---------- */
@@ -1232,6 +1371,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   // 自我提升
   $('addCaseBtn').onclick=addCase;
+  $('interviewEditBtn').onclick=openInterviewEditor;
+  $('interviewTitle').onclick=openInterviewEditor;
 
   // 健康
   $('energyLevelInput').oninput=(e)=>{ $('energyValueDisplay').textContent=e.target.value; };
@@ -1257,6 +1398,68 @@ document.addEventListener('DOMContentLoaded', ()=>{
     $('metricValue').value='';
     renderMetrics();
     toast('记录成功，慢慢会看到曲线的 ✨');
+  };
+
+  // 设置与数据
+  $('exportBtn').onclick=()=>{
+    const data={};
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(key.startsWith('xhx_')) data[key]=localStorage.getItem(key);
+    }
+    data.__export_time=new Date().toISOString();
+    data.__version='1.0';
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='xiaohaixing-backup-'+todayStr()+'.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('备份已下载，建议存到iCloud或微信收藏 💖');
+  };
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=(e)=>{
+    const file=e.target.files[0];
+    if(!file) return;
+    const reader=new FileReader();
+    reader.onload=(ev)=>{
+      try{
+        const data=JSON.parse(ev.target.result);
+        showConfirm('导入恢复', `确定导入这个备份文件吗？这会覆盖当前所有数据。`, ()=>{
+          for(const key in data){
+            if(key.startsWith('xhx_') && data[key]){ localStorage.setItem(key, data[key]); }
+          }
+          children=store.get('xhx_children',[]);
+          currentChildId=store.get('xhx_current_child',null);
+          ensureChildren();
+          renderChildSwitcher();
+          refreshAll();
+          toast('数据已恢复 ✨ 欢迎回来！');
+        });
+      }catch(err){
+        toast('文件格式不对哦，请选择正确的备份文件 💕');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value='';
+  };
+  $('clearDataBtn').onclick=()=>{
+    showConfirm('清空所有数据', '⚠️ 这会删除所有个案、IEP、草稿、案例、健康记录等数据，且无法撤销。确定吗？', ()=>{
+      const keys=[];
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(key.startsWith('xhx_')) keys.push(key);
+      }
+      keys.forEach(k=>localStorage.removeItem(k));
+      children=[]; currentChildId=null;
+      ensureChildren();
+      renderChildSwitcher();
+      refreshAll();
+      toast('已清空，重新开始吧 ✨');
+    });
   };
 
   refreshAll();
