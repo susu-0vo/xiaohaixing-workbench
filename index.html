@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小海星">
+<meta name="theme-color" content="#FFF5F7">
+<title>小海星工作台 🐚</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FFB6C1'/%3E%3Ctext x='90' y='125' font-size='100' text-anchor='middle'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+<style>
+/* ========== 小海星工作台 · 糖果粉蓝配色系统 ========== */
+:root{
+  --bg:#FFF5F7;          /* 蜜桃粉白 */
+  --card:#FFFFFF;        /* 卡片白 */
+  --pink:#FFB6C1;        /* 糖果粉 */
+  --pink-light:#FFD9E8;  /* 浅粉 */
+  --pink-deep:#FF9EB1;   /* 深粉 */
+  --blue:#B6E0E8;        /* 天空蓝 */
+  --blue-light:#D6EEF3;  /* 浅蓝 */
+  --blue-deep:#8FCEDD;   /* 深蓝 */
+  --mint:#C8E6C9;        /* 薄荷绿 */
+  --yellow:#FFF3B0;      /* 暖黄 */
+  --purple:#E1BEE7;      /* 淡紫 */
+  --text:#5A4A52;        /* 暖灰文字 */
+  --text-light:#9B8A93;  /* 浅暖灰 */
+  --text-faint:#C9BCC2;  /* 极浅灰 */
+  --shadow:0 4px 16px rgba(255,182,193,0.25);
+  --shadow-blue:0 4px 16px rgba(182,224,232,0.3);
+  --radius:18px;
+  --radius-sm:12px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-top:var(--safe-top);
+  padding-bottom:calc(70px + var(--safe-bottom));
+}
+input,textarea,button,select{font-family:inherit;font-size:inherit;color:inherit;border:none;outline:none;background:none;}
+textarea{resize:none;}
+button{cursor:pointer;}
+input[type="number"]::-webkit-inner-spin-button{display:none;}
+
+/* ========== 顶部头部 ========== */
+.header{
+  position:fixed;top:0;left:0;right:0;
+  padding:calc(12px + var(--safe-top)) 16px 12px;
+  background:linear-gradient(135deg,var(--pink-light) 0%,var(--blue-light) 100%);
+  z-index:100;
+  box-shadow:0 2px 12px rgba(255,182,193,0.15);
+}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.header-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--text);}
+.header-logo .star{font-size:22px;}
+.header-greet{font-size:12px;color:var(--text-light);margin-top:2px;}
+
+/* 个案切换器 */
+.child-switcher{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.7);padding:6px 12px;border-radius:20px;}
+.child-switcher select{font-size:13px;font-weight:600;color:var(--text);background:transparent;cursor:pointer;max-width:120px;}
+.child-switcher .edit-btn{font-size:16px;opacity:0.6;padding:2px;}
+
+/* ========== 主内容区 ========== */
+.main{
+  padding:calc(80px + var(--safe-top)) 14px 20px;
+  height:100%;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.tab-content{display:none;animation:fadeIn 0.3s ease;}
+.tab-content.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* 模块问候语 */
+.module-greet{
+  text-align:center;
+  font-size:13px;
+  color:var(--text-light);
+  margin-bottom:14px;
+  padding:8px 14px;
+  background:rgba(255,255,255,0.6);
+  border-radius:20px;
+  display:inline-block;
+  margin-left:50%;transform:translateX(-50%);
+  white-space:nowrap;
+}
+
+/* ========== 卡片 ========== */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card.blue-card{box-shadow:var(--shadow-blue);}
+.card-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:16px;font-weight:700;
+  margin-bottom:12px;color:var(--text);
+}
+.card-title .emoji{font-size:20px;}
+.card-title .sub{font-size:12px;font-weight:400;color:var(--text-light);margin-left:auto;}
+
+/* ========== 底部Tab栏 ========== */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;
+  height:calc(64px + var(--safe-bottom));
+  padding-bottom:var(--safe-bottom);
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  display:flex;
+  box-shadow:0 -2px 16px rgba(255,182,193,0.15);
+  z-index:100;
+}
+.tab-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--text-faint);
+  font-size:10px;font-weight:500;
+  transition:color 0.2s;
+}
+.tab-item .tab-icon{font-size:22px;transition:transform 0.2s;}
+.tab-item.active{color:var(--pink-deep);}
+.tab-item.active .tab-icon{transform:scale(1.15) translateY(-1px);}
+
+/* ========== 通用组件 ========== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:600;
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.btn:active{transform:scale(0.96);}
+.btn-primary{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-deep) 100%);color:#fff;box-shadow:0 4px 12px rgba(255,158,177,0.4);}
+.btn-blue{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-deep) 100%);color:#fff;box-shadow:0 4px 12px rgba(143,206,221,0.4);}
+.btn-ghost{background:var(--pink-light);color:var(--pink-deep);}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:10px;}
+.btn-block{display:flex;width:100%;}
+
+.input{
+  width:100%;padding:10px 14px;
+  background:var(--bg);border:1.5px solid var(--pink-light);
+  border-radius:var(--radius-sm);font-size:14px;
+  transition:border-color 0.2s;
+}
+.input:focus{border-color:var(--pink);}
+textarea.input{min-height:80px;line-height:1.5;}
+
+.label{font-size:13px;font-weight:600;color:var(--text-light);margin-bottom:6px;display:block;}
+
+/* 复选框 */
+.check-item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px;background:var(--bg);border-radius:var(--radius-sm);
+  margin-bottom:8px;transition:background 0.2s;
+}
+.check-item.done{background:var(--blue-light);}
+.check-item.done .check-text{text-decoration:line-through;color:var(--text-faint);}
+.checkbox{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--pink);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#fff;transition:all 0.2s;
+}
+.check-item.done .checkbox{background:var(--pink);border-color:var(--pink);}
+.check-text{flex:1;font-size:14px;}
+.check-input{
+  flex:1;background:transparent;border:none;font-size:14px;
+}
+.check-input::placeholder{color:var(--text-faint);}
+
+/* 标签 */
+.tag{
+  display:inline-block;padding:2px 10px;border-radius:10px;
+  font-size:11px;font-weight:600;
+}
+.tag-pink{background:var(--pink-light);color:var(--pink-deep);}
+.tag-blue{background:var(--blue-light);color:var(--blue-deep);}
+.tag-green{background:#E8F5E9;color:#66BB6A;}
+.tag-yellow{background:var(--yellow);color:#F9A825;}
+
+/* 进度条 */
+.progress-bar{height:8px;background:var(--pink-light);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--pink) 0%,var(--blue) 100%);border-radius:4px;transition:width 0.4s;}
+
+/* 空状态 */
+.empty-state{text-align:center;padding:30px 20px;color:var(--text-faint);}
+.empty-state .emoji{font-size:48px;display:block;margin-bottom:10px;}
+
+/* 滑块 */
+input[type="range"]{
+  -webkit-appearance:none;width:100%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--blue) 0%,var(--pink) 100%);outline:none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#fff;border:3px solid var(--pink);
+  box-shadow:0 2px 6px rgba(255,182,193,0.4);cursor:pointer;
+}
+
+/* 撒花动画 */
+.confetti{position:fixed;width:10px;height:10px;pointer-events:none;z-index:9999;border-radius:50%;}
+@keyframes confettiFall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
+}
+
+/* 弹窗 */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(90,74,82,0.4);
+  display:flex;align-items:center;justify-content:center;z-index:200;
+  padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.modal{
+  background:#fff;border-radius:var(--radius);
+  padding:20px;width:100%;max-width:360px;
+  max-height:80vh;overflow-y:auto;
+  animation:modalIn 0.3s ease;
+}
+@keyframes modalIn{from{transform:scale(0.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+.modal-actions .btn{flex:1;}
+
+/* Toast */
+.toast{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(90,74,82,0.9);color:#fff;
+  padding:14px 22px;border-radius:var(--radius-sm);
+  font-size:14px;z-index:300;
+  animation:toastIn 0.3s ease;
+  max-width:280px;text-align:center;
+}
+@keyframes toastIn{from{transform:translate(-50%,-40%);opacity:0;}to{transform:translate(-50%,-50%);opacity:1;}}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+table th{font-size:11px;color:var(--text-light);font-weight:600;padding:8px 4px;text-align:left;}
+table td{padding:8px 4px;border-top:1px solid var(--pink-light);vertical-align:top;}
+table input.cell-input{
+  width:100%;padding:6px 8px;background:var(--bg);border-radius:8px;
+  font-size:13px;border:1px solid transparent;
+}
+table input.cell-input:focus{border-color:var(--pink);}
+table .num-input{text-align:center;width:50px;}
+
+/* 日期选择器 */
+.date-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.date-nav .arrow{width:32px;height:32px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.date-nav .date-label{font-size:14px;font-weight:600;color:var(--text);}
+
+/* 列表项 */
+.list-item{
+  background:var(--bg);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:8px;
+}
+.list-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.list-item-title{font-weight:600;font-size:14px;}
+.list-item-meta{font-size:11px;color:var(--text-faint);}
+.list-item-content{font-size:13px;color:var(--text-light);line-height:1.5;}
+
+/* 滚动条隐藏 */
+.main::-webkit-scrollbar{display:none;}
+
+/* SVG图表 */
+.chart-container{padding:8px 0;}
+
+</style>
+</head>
+<body>
+
+<!-- 顶部头部 -->
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div class="header-logo"><span class="star">🐚</span>小海星</div>
+      <div class="header-greet" id="headerGreet">早安，苏苏 (｡•̀ᴗ-)✧</div>
+    </div>
+    <div class="child-switcher" id="childSwitcherWrap" style="display:none;">
+      <span style="font-size:14px;">👶</span>
+      <select id="childSelect"></select>
+      <span class="edit-btn" id="childEditBtn">✏️</span>
+    </div>
+  </div>
+</div>
+
+<!-- 主内容 -->
+<div class="main" id="main">
+
+  <!-- ===== 工作台 🐠 ===== -->
+  <div class="tab-content active" id="tab-work">
+    <!-- 今日核心三件事 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="emoji">🐠</span>今日核心三件事
+        <span class="sub" id="todayDate"></span>
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
+        💖 为 <strong id="todoChildName">可乐</strong> 必须做的最重要的三件事
+      </div>
+      <div id="todoList"></div>
+      <div id="todoEncourage" style="text-align:center;font-size:13px;color:var(--pink-deep);margin-top:8px;min-height:18px;"></div>
+    </div>
+
+    <!-- IEP追踪表 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="emoji">📊</span>IEP追踪表
+        <span class="sub" id="iepMonth"></span>
+      </div>
+      <div class="date-nav">
+        <div class="arrow" id="iepPrev">‹</div>
+        <div class="date-label" id="iepMonthLabel"></div>
+        <div class="arrow" id="iepNext">›</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>目标</th>
+              <th style="text-align:center;width:50px;">测试</th>
+              <th style="text-align:center;width:50px;">成功</th>
+              <th>关键瞬间</th>
+            </tr>
+          </thead>
+          <tbody id="iepBody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:11px;color:var(--text-faint);margin-top:8px;">
+        ✨ 点单元格可直接编辑，数据自动保存
+      </div>
+    </div>
+
+    <!-- 家长沟通草稿箱 -->
+    <div class="card blue-card">
+      <div class="card-title">
+        <span class="emoji">💬</span>家长沟通草稿箱
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
+        🤗 先在这里写好，小海星帮你检查语气是否得体
+      </div>
+      <textarea class="input" id="draftInput" placeholder="例如：可乐妈妈您好，今天可乐在户外活动时..." style="min-height:100px;"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-blue btn-sm" id="checkToneBtn">🔍 检查语气</button>
+        <button class="btn btn-ghost btn-sm" id="saveDraftBtn">💾 保存草稿</button>
+      </div>
+      <div id="toneResult" style="margin-top:12px;"></div>
+      <div id="draftList" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== 生活幸福感提升台 🫧 ===== -->
+  <div class="tab-content" id="tab-life">
+    <!-- 每日能量清单 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="emoji">🫧</span>每日能量清单
+        <span class="sub" id="energyDate"></span>
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
+        🌸 做了会让你开心的事，今天完成1-2件就好
+      </div>
+      <div id="energyList"></div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" id="editEnergyBtn">✏️ 编辑清单</button>
+      </div>
+    </div>
+
+    <!-- 每周独立事件 -->
+    <div class="card blue-card">
+      <div class="card-title">
+        <span class="emoji">🌟</span>每周独立事件
+        <span class="sub" id="weekRange"></span>
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
+        💃 本周为自己做的一件事 — 我的人生我做主 (｡•̀ᴗ-)✧
+      </div>
+      <input class="input" id="weeklyPlanInput" placeholder="例如：去看一场电影 / 逛一家新咖啡馆">
+      <button class="btn btn-blue btn-sm btn-block" id="saveWeeklyBtn" style="margin-top:10px;">💾 记下这件事</button>
+      <div id="weeklyList" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== 自我提升台 📚 ===== -->
+  <div class="tab-content" id="tab-study">
+    <!-- 面试分解器 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="emoji">📚</span>小学教资面试分解器
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
+        🎯 每天只完成一点点，看到进度就会安心 💖
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span style="color:var(--text-light);">总进度</span>
+          <span id="interviewProgressText" style="font-weight:600;color:var(--pink-deep);">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="interviewProgressFill" style="width:0%"></div></div>
+      </div>
+      <div id="interviewToday" style="background:var(--pink-light);padding:12px;border-radius:12px;margin-bottom:14px;"></div>
+      <div id="interviewModules"></div>
+    </div>
+
+    <!-- 特教案例库 -->
+    <div class="card blue-card">
+      <div class="card-title">
+        <span class="emoji">📒</span>特教案例库
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;">
+        🌱 记录可乐遇到的新问题、你的分析和尝试
+      </div>
+      <button class="btn btn-blue btn-sm" id="addCaseBtn">➕ 新增案例</button>
+      <div id="caseList" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== 健康管理台 🌱 ===== -->
+  <div class="tab-content" id="tab-health">
+    <!-- 身体信号日记 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="emoji">🌱</span>身体信号日记
+        <span class="sub" id="healthDate"></span>
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:12px;">
+        🌙 每天只记三条，帮你找规律
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">😴 睡眠时长（小时）</label>
+        <input type="number" class="input" id="sleepInput" placeholder="例如：7.5" step="0.1" min="0" max="24">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">🍚 饮食</label>
+        <input class="input" id="dietInput" placeholder="例如：早餐燕麦，午餐沙拉...">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="label">⚡ 精力值 <span id="energyValueDisplay" style="color:var(--pink-deep);font-weight:700;">3</span> / 5</label>
+        <input type="range" id="energyLevelInput" min="1" max="5" value="3">
+      </div>
+      <button class="btn btn-primary btn-sm btn-block" id="saveHealthBtn">💾 记下今天的身体信号</button>
+      <div style="margin-top:16px;">
+        <div class="label" style="margin-bottom:8px;">📈 最近7天精力值</div>
+        <div class="chart-container" id="energyChart"></div>
+      </div>
+    </div>
+
+    <!-- 药盒与指标记录 -->
+    <div class="card blue-card">
+      <div class="card-title">
+        <span class="emoji">💊</span>药盒与指标记录
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:12px;">
+        💖 提醒服药，记录缓慢向好的曲线
+      </div>
+
+      <!-- 服药打卡 -->
+      <div class="label">今日服药</div>
+      <div id="medicationList"></div>
+      <button class="btn btn-ghost btn-sm" id="addMedBtn" style="margin-top:8px;">➕ 添加药品</button>
+
+      <!-- 指标记录 -->
+      <div style="margin-top:18px;border-top:1px dashed var(--pink-light);padding-top:14px;">
+        <div class="label">📈 指标趋势</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <select id="metricType" class="input" style="flex:1;">
+            <option value="体重">体重(kg)</option>
+            <option value="腰围">腰围(cm)</option>
+            <option value="其他">其他</option>
+          </select>
+          <input class="input" id="metricValue" placeholder="数值" style="flex:1;">
+          <button class="btn btn-blue btn-sm" id="addMetricBtn">➕</button>
+        </div>
+        <div id="metricChart"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 底部Tab栏 -->
+<div class="tabbar">
+  <div class="tab-item active" data-tab="work">
+    <span class="tab-icon">🐠</span>
+    <span>工作台</span>
+  </div>
+  <div class="tab-item" data-tab="life">
+    <span class="tab-icon">🫧</span>
+    <span>幸福感</span>
+  </div>
+  <div class="tab-item" data-tab="study">
+    <span class="tab-icon">📚</span>
+    <span>自我提升</span>
+  </div>
+  <div class="tab-item" data-tab="health">
+    <span class="tab-icon">🌱</span>
+    <span>健康</span>
+  </div>
+</div>
+
+<script>
+/* ========================================
+   小海星工作台 · 应用逻辑 🐚✨
+   ======================================== */
+
+/* ---------- 工具函数 ---------- */
+const $ = id => document.getElementById(id);
+const todayStr = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const todayDisplay = () => { const d=new Date(); const w=['日','一','二','三','四','五','六'][d.getDay()]; return `${d.getMonth()+1}月${d.getDate()}日 周${w}`; };
+const monthStr = (offset=0) => { const d=new Date(); d.setMonth(d.getMonth()+offset); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const monthDisplay = (m) => { const [y,mm]=m.split('-'); return `${y}年${parseInt(mm)}月`; };
+
+const store = {
+  get(key, def=null){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):def; }catch(e){ return def; } },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); },
+  del(key){ localStorage.removeItem(key); }
+};
+
+const greetings = [
+  '早安，苏苏 (｡•̀ᴗ-)✧', '今天也要闪闪发光哦 ✨', '你已经在做很棒的事了 💖',
+  '慢慢来，比较快 🌸', '抱抱你，辛苦了 (´•̥ ̯ •̥`)', '你是最温柔的特教老师 🐚',
+  '记得爱自己，才能更好地爱孩子 💕', '一步一步来，都会好的 🌈'
+];
+const randomGreet = () => greetings[Math.floor(Math.random()*greetings.length)];
+
+const encouragements = [
+  '完成一件就很棒啦！(｡•̀ᴗ-)✧', '你真了不起！💖', '可乐有你真幸福 🐱',
+  '继续加油，慢慢来 🌸', '今天的你已经很努力了 ✨', '抱抱，辛苦了 (´•̥ ̯ •̥`)'
+];
+const randomEncourage = () => encouragements[Math.floor(Math.random()*encouragements.length)];
+
+function toast(msg, duration=2000){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),300); }, duration);
+}
+
+function confetti(){
+  const colors=['#FFB6C1','#B6E0E8','#FFD9E8','#FFF3B0','#E1BEE7','#C8E6C9'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animation=`confettiFall ${1.5+Math.random()*1}s ease-in ${Math.random()*0.3}s forwards`;
+    c.style.width=c.style.height=(6+Math.random()*8)+'px';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+}
+
+function showModal(title, contentHTML, onConfirm){
+  const mask=document.createElement('div'); mask.className='modal-mask';
+  mask.innerHTML=`<div class="modal">
+    <div class="modal-title">${title}</div>
+    <div id="modalContent">${contentHTML}</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-primary" id="modalOk">确定</button>
+    </div>
+  </div>`;
+  document.body.appendChild(mask);
+  mask.querySelector('#modalCancel').onclick=()=>mask.remove();
+  mask.querySelector('#modalOk').onclick=()=>{ if(onConfirm) onConfirm(mask); mask.remove(); };
+  return mask;
+}
+function showConfirm(title, contentHTML, onConfirm){
+  const mask=document.createElement('div'); mask.className='modal-mask';
+  mask.innerHTML=`<div class="modal">
+    <div class="modal-title">${title}</div>
+    <div>${contentHTML}</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">再想想</button>
+      <button class="btn btn-primary" id="modalOk">确定</button>
+    </div>
+  </div>`;
+  document.body.appendChild(mask);
+  mask.querySelector('#modalCancel').onclick=()=>mask.remove();
+  mask.querySelector('#modalOk').onclick=()=>{ mask.remove(); if(onConfirm) onConfirm(); };
+}
+
+/* ---------- 个案管理 ---------- */
+let children = store.get('xhx_children', []);
+let currentChildId = store.get('xhx_current_child', null);
+
+function ensureChildren(){
+  if(children.length===0){
+    const c={id:'c'+Date.now(), name:'可乐', avatar:'🧒', createdAt:Date.now()};
+    children.push(c);
+    store.set('xhx_children', children);
+    currentChildId=c.id;
+    store.set('xhx_current_child', currentChildId);
+  }
+  if(!currentChildId || !children.find(c=>c.id===currentChildId)){
+    currentChildId=children[0].id;
+    store.set('xhx_current_child', currentChildId);
+  }
+}
+function getCurrentChild(){ return children.find(c=>c.id===currentChildId) || children[0]; }
+
+function renderChildSwitcher(){
+  const wrap=$('childSwitcherWrap');
+  const sel=$('childSelect');
+  if(children.length===0){ wrap.style.display='none'; return; }
+  wrap.style.display='flex';
+  sel.innerHTML=children.map(c=>`<option value="${c.id}" ${c.id===currentChildId?'selected':''}>${c.avatar} ${c.name}</option>`).join('');
+}
+
+function openChildEditor(){
+  const html=`
+    <div id="childListEdit"></div>
+    <button class="btn btn-ghost btn-sm btn-block" id="addChildBtn" style="margin-top:10px;">➕ 添加新个案</button>
+  `;
+  const mask=showModal('👶 个案管理', html, null);
+  mask.querySelector('#modalOk').style.display='none';
+  mask.querySelector('#modalCancel').textContent='关闭';
+  renderChildEditList(mask);
+  mask.querySelector('#addChildBtn').onclick=()=>{
+    const html2=`
+      <input class="input" id="newChildName" placeholder="个案昵称" style="margin-bottom:8px;">
+      <div style="margin-bottom:8px;">
+        <label class="label">头像</label>
+        <div id="avatarPick" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+    `;
+    const m2=showModal('添加个案', html2, (m)=>{
+      const name=m.querySelector('#newChildName').value.trim();
+      if(!name){ toast('请输入昵称哦 💕'); return; }
+      const avatar=m.querySelector('.avatar-selected')?.textContent||'🧒';
+      children.push({id:'c'+Date.now(),name,avatar,createdAt:Date.now()});
+      store.set('xhx_children',children);
+      currentChildId=children[children.length-1].id;
+      store.set('xhx_current_child',currentChildId);
+      renderChildEditList(mask);
+      renderChildSwitcher();
+      refreshAll();
+      toast('添加成功！'+avatar+' '+name+' ✨');
+    });
+    const avatars=['🧒','👧','👦','👶','🌟','🐰','🐱','🐻','🦊','🐼'];
+    const pick=m2.querySelector('#avatarPick');
+    avatars.forEach(a=>{
+      const el=document.createElement('span');
+      el.textContent=a; el.style.fontSize='28px'; el.style.padding='4px 8px'; el.style.borderRadius='8px'; el.style.cursor='pointer';
+      el.onclick=()=>{ m2.querySelectorAll('#avatarPick span').forEach(s=>{s.classList.remove('avatar-selected');s.style.background='';}); el.classList.add('avatar-selected'); el.style.background='var(--pink-light)'; };
+      pick.appendChild(el);
+    });
+  };
+}
+function renderChildEditList(mask){
+  const list=mask.querySelector('#childListEdit');
+  list.innerHTML=children.map(c=>`
+    <div class="list-item" style="display:flex;align-items:center;justify-content:space-between;">
+      <span>${c.avatar} ${c.name}</span>
+      <span>
+        <button class="btn btn-ghost btn-sm" data-edit="${c.id}" style="margin-right:4px;">✏️</button>
+        <button class="btn btn-ghost btn-sm" data-del="${c.id}" style="color:#E57373;">🗑</button>
+      </span>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+    const c=children.find(x=>x.id===b.dataset.edit);
+    const html=`<input class="input" id="editName" value="${c.name}" style="margin-bottom:8px;"><div><label class="label">头像</label><div id="avatarPick2" style="display:flex;gap:8px;flex-wrap:wrap;"></div></div>`;
+    const m2=showModal('编辑个案', html, (m)=>{
+      const name=m.querySelector('#editName').value.trim();
+      if(!name){ toast('请输入昵称哦'); return; }
+      c.name=name;
+      c.avatar=m.querySelector('.avatar-selected')?.textContent||c.avatar;
+      store.set('xhx_children',children);
+      renderChildEditList(mask);
+      renderChildSwitcher();
+      refreshAll();
+      toast('已更新 ✨');
+    });
+    const avatars=['🧒','👧','👦','👶','🌟','🐰','🐱','🐻','🦊','🐼'];
+    const pick=m2.querySelector('#avatarPick2');
+    avatars.forEach(a=>{
+      const el=document.createElement('span');
+      el.textContent=a; el.style.fontSize='28px'; el.style.padding='4px 8px'; el.style.borderRadius='8px'; el.style.cursor='pointer';
+      if(a===c.avatar){ el.classList.add('avatar-selected'); el.style.background='var(--pink-light)'; }
+      el.onclick=()=>{ m2.querySelectorAll('#avatarPick2 span').forEach(s=>{s.classList.remove('avatar-selected');s.style.background='';}); el.classList.add('avatar-selected'); el.style.background='var(--pink-light)'; };
+      pick.appendChild(el);
+    });
+  });
+  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(children.length<=1){ toast('至少保留一个个案哦 💕'); return; }
+    showConfirm('删除个案', `确定删除 <strong>${children.find(x=>x.id===b.dataset.del).name}</strong> 的所有数据吗？此操作不可撤销。`, ()=>{
+      children=children.filter(x=>x.id!==b.dataset.del);
+      store.set('xhx_children',children);
+      if(currentChildId===b.dataset.del){ currentChildId=children[0].id; store.set('xhx_current_child',currentChildId); }
+      renderChildEditList(mask);
+      renderChildSwitcher();
+      refreshAll();
+      toast('已删除');
+    });
+  });
+}
+
+/* ---------- 工作台 · 今日三件事 ---------- */
+function renderTodo(){
+  const child=getCurrentChild();
+  $('todoChildName').textContent=child.name;
+  $('todayDate').textContent=todayDisplay();
+  const key='xhx_todo_'+currentChildId+'_'+todayStr();
+  let todos=store.get(key, null);
+  if(!todos){
+    todos=[{text:'',done:false},{text:'',done:false},{text:'',done:false}];
+    store.set(key,todos);
+  }
+  const list=$('todoList');
+  list.innerHTML=todos.map((t,i)=>`
+    <div class="check-item ${t.done?'done':''}" data-idx="${i}">
+      <div class="checkbox">${t.done?'✓':''}</div>
+      ${t.done
+        ? `<div class="check-text">${t.text||'（空）'}</div>`
+        : `<input class="check-input" data-idx="${i}" placeholder="第${['一','二','三'][i]}件事..." value="${t.text.replace(/"/g,'&quot;')}">`
+      }
+    </div>
+  `).join('');
+  list.querySelectorAll('.check-item').forEach(el=>{
+    el.onclick=(e)=>{
+      if(e.target.classList.contains('check-input')) return;
+      const i=parseInt(el.dataset.idx);
+      const todos=store.get(key);
+      todos[i].done=!todos[i].done;
+      if(!todos[i].text && todos[i].done){ toast('先写上内容再打钩哦 💕'); return; }
+      store.set(key,todos);
+      renderTodo();
+      if(todos[i].done){
+        const allDone=todos.every(t=>t.done && t.text);
+        if(allDone){ confetti(); $('todoEncourage').textContent='三件事全部完成！'+randomEncourage(); }
+        else{ $('todoEncourage').textContent=randomEncourage(); }
+      }
+    };
+  });
+  list.querySelectorAll('.check-input').forEach(inp=>{
+    inp.oninput=()=>{
+      const i=parseInt(inp.dataset.idx);
+      const todos=store.get(key);
+      todos[i].text=inp.value;
+      store.set(key,todos);
+    };
+    inp.onblur=()=>{ const todos=store.get(key); if(todos[parseInt(inp.dataset.idx)].text && todos.filter(t=>t.done&&t.text).length>0) $('todoEncourage').textContent=randomEncourage(); };
+  });
+}
+
+/* ---------- 工作台 · IEP追踪表 ---------- */
+let iepMonthOffset=0;
+function renderIEP(){
+  const child=getCurrentChild();
+  const m=monthStr(iepMonthOffset);
+  $('iepMonthLabel').textContent=monthDisplay(m);
+  const key='xhx_iep_'+currentChildId+'_'+m;
+  let iep=store.get(key, null);
+  if(!iep){
+    iep=[
+      {goal:'目标一（点击编辑）',tests:0,success:0,moments:''},
+      {goal:'目标二（点击编辑）',tests:0,success:0,moments:''}
+    ];
+    store.set(key,iep);
+  }
+  $('iepBody').innerHTML=iep.map((r,i)=>`
+    <tr>
+      <td><input class="cell-input" data-field="goal" data-idx="${i}" value="${r.goal.replace(/"/g,'&quot;')}"></td>
+      <td><input class="cell-input num-input" type="number" data-field="tests" data-idx="${i}" value="${r.tests}"></td>
+      <td><input class="cell-input num-input" type="number" data-field="success" data-idx="${i}" value="${r.success}"></td>
+      <td><input class="cell-input" data-field="moments" data-idx="${i}" placeholder="温暖瞬间..." value="${(r.moments||'').replace(/"/g,'&quot;')}"></td>
+    </tr>
+  `).join('');
+  $('iepBody').querySelectorAll('input').forEach(inp=>{
+    inp.oninput=()=>{
+      const i=parseInt(inp.dataset.idx);
+      const f=inp.dataset.field;
+      const iep=store.get(key);
+      if(f==='tests'||f==='success'){ iep[i][f]=parseInt(inp.value)||0; }
+      else { iep[i][f]=inp.value; }
+      store.set(key,iep);
+    };
+  });
+}
+
+/* ---------- 工作台 · 家长沟通草稿箱 ---------- */
+function checkTone(text){
+  const issues=[];
+  const hardWords=['必须','一定','你应该','你要','马上','立刻','不能','不要','不准','为什么总是','每次都','从来'];
+  const empathyWords=['辛苦','理解','感谢','一起','我们','宝贝','担心','开心','进步','努力'];
+  const found=hardWords.filter(w=>text.includes(w));
+  const empathy=empathyWords.filter(w=>text.includes(w));
+  if(found.length>0) issues.push({type:'warn',msg:`检测到偏强硬的词：${found.join('、')}。建议换成更柔和的表达，比如把"必须"换成"建议"，把"你要"换成"我们可以"`});
+  if(empathy.length===0) issues.push({type:'warn',msg:'还没看到共情的内容。家长也辛苦了，加一句肯定孩子努力、理解家长付出的开头，会让沟通更顺畅 💕'});
+  if(!/[？\?]$/.test(text) && !text.includes('建议') && !text.includes('可以') && !text.includes('希望')) issues.push({type:'info',msg:'建议结尾给出明确的行动建议或可选项，让家长知道下一步怎么做'});
+  if(text.length<20) issues.push({type:'info',msg:'内容有点短，可以再补充一点具体的细节或孩子的表现'});
+  if(issues.length===0) issues.push({type:'ok',msg:'语气很得体！温柔又清晰，发送吧 ✨'});
+  return issues;
+}
+function renderToneResult(issues){
+  const colors={warn:'#FF9800',info:'#42A5F5',ok:'#66BB6A'};
+  const icons={warn:'💛',info:'💙',ok:'💚'};
+  $('toneResult').innerHTML=`<div style="background:var(--bg);border-radius:12px;padding:12px;">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px;">🐚 小海星的检查结果</div>
+    ${issues.map(i=>`<div style="font-size:12px;color:${colors[i.type]};margin-bottom:6px;line-height:1.6;">${icons[i.type]} ${i.msg}</div>`).join('')}
+  </div>`;
+}
+function renderDrafts(){
+  const drafts=store.get('xhx_drafts',[]).filter(d=>d.childId===currentChildId).slice(-5).reverse();
+  if(drafts.length===0){ $('draftList').innerHTML=''; return; }
+  $('draftList').innerHTML=`<div class="label" style="margin-bottom:8px;">📜 历史草稿</div>`+drafts.map(d=>`
+    <div class="list-item">
+      <div class="list-item-header">
+        <span class="list-item-title">${d.date}</span>
+        <button class="btn btn-ghost btn-sm" data-use="${d.id}">📋 引用</button>
+      </div>
+      <div class="list-item-content">${d.content.substring(0,80)}${d.content.length>80?'...':''}</div>
+    </div>
+  `).join('');
+  $('draftList').querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{
+    const d=store.get('xhx_drafts',[]).find(x=>x.id===b.dataset.use);
+    if(d){ $('draftInput').value=d.content; toast('已填入，可修改后重新检查 💕'); }
+  });
+}
+
+/* ---------- 生活 · 能量清单 ---------- */
+function renderEnergy(){
+  $('energyDate').textContent=todayDisplay();
+  let template=store.get('xhx_energy_list',null);
+  if(!template){
+    template=['抱猫10分钟 🐱','听一首喜欢的歌 🎵','泡一杯茶 🍵','散步15分钟 🚶‍♀️','深呼吸5次 🌬','看一页书 📖','晒太阳5分钟 ☀️'];
+    store.set('xhx_energy_list',template);
+  }
+  const key='xhx_energy_'+todayStr();
+  let done=store.get(key,[]);
+  const list=$('energyList');
+  list.innerHTML=template.map((t,i)=>{
+    const isDone=done.includes(i);
+    return `<div class="check-item ${isDone?'done':''}" data-idx="${i}">
+      <div class="checkbox">${isDone?'✓':''}</div>
+      <div class="check-text">${t}</div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.check-item').forEach(el=>{
+    el.onclick=()=>{
+      const i=parseInt(el.dataset.idx);
+      let done=store.get(key,[]);
+      if(done.includes(i)) done=done.filter(x=>x!==i);
+      else { done.push(i); if(done.length===1||done.length===2){ toast(randomEncourage()+' 💖'); } if(done.length>=2) confetti(); }
+      store.set(key,done);
+      renderEnergy();
+    };
+  });
+}
+function editEnergyList(){
+  let template=store.get('xhx_energy_list',[]);
+  const html=`<div id="energyEditList"></div><button class="btn btn-ghost btn-sm btn-block" id="addEnergyBtn" style="margin-top:8px;">➕ 添加</button>`;
+  const mask=showModal('✏️ 编辑能量清单', html, (m)=>{
+    const items=[...m.querySelectorAll('.energy-edit-input')].map(i=>i.value.trim()).filter(Boolean);
+    store.set('xhx_energy_list',items);
+    renderEnergy();
+    toast('清单已更新 ✨');
+  });
+  mask.querySelector('#modalOk').textContent='保存';
+  mask.querySelector('#modalCancel').textContent='取消';
+  const render=()=>{
+    const list=mask.querySelector('#energyEditList');
+    list.innerHTML=template.map((t,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px;"><input class="input energy-edit-input" value="${t.replace(/"/g,'&quot;')}"><button class="btn btn-ghost btn-sm" data-del="${i}" style="color:#E57373;">✕</button></div>`).join('');
+    list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ template.splice(parseInt(b.dataset.del),1); render(); });
+  };
+  render();
+  mask.querySelector('#addEnergyBtn').onclick=()=>{ template.push(''); render(); };
+}
+
+/* ---------- 生活 · 每周独立事件 ---------- */
+function getWeekRange(){
+  const d=new Date(); const day=d.getDay()||7;
+  const monday=new Date(d); monday.setDate(d.getDate()-day+1);
+  const sunday=new Date(monday); sunday.setDate(monday.getDate()+6);
+  const fmt=x=>`${x.getMonth()+1}.${x.getDate()}`;
+  const key=monday.getFullYear()+'-'+String(monday.getMonth()+1).padStart(2,'0')+'-'+String(monday.getDate()).padStart(2,'0');
+  return {label:`${fmt(monday)} - ${fmt(sunday)}`, key};
+}
+function renderWeekly(){
+  const w=getWeekRange();
+  $('weekRange').textContent=w.label;
+  const all=store.get('xhx_weekly_events',[]);
+  const current=all.find(e=>e.week===w.key);
+  if(current){ $('weeklyPlanInput').value=current.plan; }
+  const list=all.slice(-8).reverse().filter(e=>e.plan);
+  if(list.length===0){ $('weeklyList').innerHTML=''; return; }
+  $('weeklyList').innerHTML=`<div class="label" style="margin-bottom:8px;">📜 历史记录</div>`+list.map(e=>{
+    const [y,mm,dd]=e.week.split('-');
+    return `<div class="list-item"><div class="list-item-header"><span class="list-item-title">${mm}月${parseInt(dd)}日那周</span>${e.done?'<span class="tag tag-green">已完成</span>':''}</div><div class="list-item-content">${e.plan}</div></div>`;
+  }).join('');
+}
+
+/* ---------- 自我提升 · 面试分解器 ---------- */
+const interviewModules=[
+  {name:'结构化问答',emoji:'🎯',tasks:['自我认知类','教育热点类','应急应变类','人际关系类','组织管理类','综合分析类']},
+  {name:'试讲准备',emoji:'📝',tasks:['导入设计','新授环节','巩固练习','小结作业','板书设计','试讲演练（计时）']},
+  {name:'答辩准备',emoji:'💬',tasks:['教育理念题','专业知识题','教学设计反思','个人经历题','模拟答辩练习']}
+];
+function getInterviewProgress(){
+  const progress=store.get('xhx_interview_progress',{});
+  let total=0,done=0;
+  interviewModules.forEach(m=>m.tasks.forEach(t=>{ total++; if(progress[m.name+'|'+t]) done++; }));
+  return {total,done,pct:Math.round(done/total*100)};
+}
+function renderInterview(){
+  const progress=store.get('xhx_interview_progress',{});
+  const {total,done,pct}=getInterviewProgress();
+  $('interviewProgressText').textContent=pct+'%';
+  $('interviewProgressFill').style.width=pct+'%';
+  // 今日推荐
+  const todayKey='xhx_interview_today_'+todayStr();
+  let todayTask=store.get(todayKey,null);
+  if(!todayTask){
+    const allTasks=[];
+    interviewModules.forEach(m=>m.tasks.forEach(t=>{ if(!progress[m.name+'|'+t]) allTasks.push({module:m.name,task:t,emoji:m.emoji}); }));
+    if(allTasks.length>0){ todayTask=allTasks[Math.floor(Math.random()*allTasks.length)]; store.set(todayKey,todayTask); }
+  }
+  if(todayTask){
+    const isDone=progress[todayTask.module+'|'+todayTask.task];
+    $('interviewToday').innerHTML=`
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:4px;">✨ 今天的推荐小任务</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div><strong>${todayTask.emoji} ${todayTask.task}</strong><div style="font-size:11px;color:var(--text-light);">${todayTask.module}</div></div>
+        <button class="btn ${isDone?'btn-ghost':'btn-primary'} btn-sm" id="todayTaskBtn">${isDone?'✓ 已完成':'完成它'}</button>
+      </div>`;
+    $('todayTaskBtn').onclick=()=>{
+      const progress=store.get('xhx_interview_progress',{});
+      progress[todayTask.module+'|'+todayTask.task]=!progress[todayTask.module+'|'+todayTask.task];
+      store.set('xhx_interview_progress',progress);
+      renderInterview();
+      if(progress[todayTask.module+'|'+todayTask.task]){ confetti(); toast('又前进了一步！'+randomEncourage()); }
+    };
+  } else {
+    $('interviewToday').innerHTML=`<div style="text-align:center;color:var(--pink-deep);">🎉 全部完成啦！你太棒了！(｡•̀ᴗ-)✧</div>`;
+  }
+  // 模块列表
+  $('interviewModules').innerHTML=interviewModules.map(m=>{
+    const mDone=m.tasks.filter(t=>progress[m.name+'|'+t]).length;
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:14px;">${m.emoji} ${m.name}</strong>
+        <span class="tag tag-blue">${mDone}/${m.tasks.length}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${m.tasks.map(t=>{
+          const done=progress[m.name+'|'+t];
+          return `<span class="tag ${done?'tag-green':'tag-pink'}" style="cursor:pointer;padding:6px 10px;font-size:12px;" data-module="${m.name}" data-task="${t}">${done?'✓ ':''}${t}</span>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  $('interviewModules').querySelectorAll('.tag').forEach(el=>{
+    el.onclick=()=>{
+      const key=el.dataset.module+'|'+el.dataset.task;
+      const progress=store.get('xhx_interview_progress',{});
+      progress[key]=!progress[key];
+      store.set('xhx_interview_progress',progress);
+      renderInterview();
+    };
+  });
+}
+
+/* ---------- 自我提升 · 特教案例库 ---------- */
+function renderCases(){
+  const cases=store.get('xhx_cases',[]).slice().reverse();
+  if(cases.length===0){
+    $('caseList').innerHTML=`<div class="empty-state"><span class="emoji">📒</span>还没有案例记录<br>点击上方按钮新增第一个吧</div>`;
+    return;
+  }
+  $('caseList').innerHTML=cases.map(c=>{
+    const child=children.find(x=>x.id===c.childId);
+    return `<div class="list-item">
+      <div class="list-item-header">
+        <span class="list-item-title">${child?child.avatar+' '+child.name:'未知'} · ${c.date}</span>
+        <button class="btn btn-ghost btn-sm" data-del="${c.id}" style="color:#E57373;">🗑</button>
+      </div>
+      <div style="margin-top:4px;">
+        <div style="font-size:12px;"><strong>问题：</strong>${c.problem}</div>
+        <div style="font-size:12px;margin-top:4px;"><strong>分析：</strong>${c.analysis}</div>
+        <div style="font-size:12px;margin-top:4px;"><strong>尝试：</strong>${c.attempt}</div>
+      </div>
+    </div>`;
+  }).join('');
+  $('caseList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    showConfirm('删除案例','确定删除这条案例记录吗？',()=>{
+      let cases=store.get('xhx_cases',[]);
+      cases=cases.filter(x=>x.id!==b.dataset.del);
+      store.set('xhx_cases',cases);
+      renderCases();
+      toast('已删除');
+    });
+  });
+}
+function addCase(){
+  const child=getCurrentChild();
+  const html=`
+    <div style="margin-bottom:10px;">
+      <label class="label">个案</label>
+      <select class="input" id="caseChild">${children.map(c=>`<option value="${c.id}" ${c.id===currentChildId?'selected':''}>${c.avatar} ${c.name}</option>`).join('')}</select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="label">遇到的新问题</label>
+      <textarea class="input" id="caseProblem" placeholder="例如：可乐今天在切换活动时大哭..." style="min-height:60px;"></textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="label">我的分析</label>
+      <textarea class="input" id="caseAnalysis" placeholder="可能的原因、触发因素..." style="min-height:60px;"></textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="label">我的尝试</label>
+      <textarea class="input" id="caseAttempt" placeholder="我用了什么策略，效果如何..." style="min-height:60px;"></textarea>
+    </div>
+  `;
+  showModal('➕ 新增案例', html, (m)=>{
+    const problem=m.querySelector('#caseProblem').value.trim();
+    const analysis=m.querySelector('#caseAnalysis').value.trim();
+    const attempt=m.querySelector('#caseAttempt').value.trim();
+    if(!problem){ toast('请描述遇到的问题哦 💕'); return; }
+    const cases=store.get('xhx_cases',[]);
+    cases.push({id:'case'+Date.now(),childId:m.querySelector('#caseChild').value,problem,analysis,attempt,date:todayDisplay()});
+    store.set('xhx_cases',cases);
+    renderCases();
+    toast('案例已记录 ✨ 又多了一份宝贵的经验');
+  });
+}
+
+/* ---------- 健康 · 身体信号日记 ---------- */
+function renderHealth(){
+  $('healthDate').textContent=todayDisplay();
+  const key='xhx_health_'+todayStr();
+  const data=store.get(key,null);
+  if(data){
+    $('sleepInput').value=data.sleep||'';
+    $('dietInput').value=data.diet||'';
+    $('energyLevelInput').value=data.energy||3;
+    $('energyValueDisplay').textContent=data.energy||3;
+  }
+  renderEnergyChart();
+}
+function renderEnergyChart(){
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const key='xhx_health_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const data=store.get(key,null);
+    days.push({label:(d.getMonth()+1)+'/'+d.getDate(),value:data?data.energy:null});
+  }
+  const w=300,h=140,padding=30;
+  const maxVal=5;
+  const points=days.map((d,i)=>{
+    const x=padding+(i*(w-2*padding))/(days.length-1);
+    const y=d.value? h-padding-(d.value/maxVal)*(h-2*padding) : null;
+    return {x,y,...d};
+  });
+  const pathD=points.filter(p=>p.y!==null).map((p,i)=>(i===0?'M':'L')+p.x+' '+p.y).join(' ');
+  let svg=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+    ${[1,2,3,4,5].map(v=>{ const y=h-padding-(v/5)*(h-2*padding); return `<line x1="${padding}" y1="${y}" x2="${w-padding}" y2="${y}" stroke="#FFE4EC" stroke-width="1"/><text x="${padding-4}" y="${y+3}" text-anchor="end" font-size="9" fill="#C9BCC2">${v}</text>`; }).join('')}
+    ${points.map(p=>`<text x="${p.x}" y="${h-padding+12}" text-anchor="middle" font-size="8" fill="#C9BCC2">${p.label}</text>`).join('')}
+    ${pathD?`<path d="${pathD}" fill="none" stroke="#FF9EB1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+    ${points.filter(p=>p.y!==null).map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#FFB6C1" stroke="#fff" stroke-width="1.5"/>`).join('')}
+  </svg>`;
+  $('energyChart').innerHTML=days.some(d=>d.value)?svg:`<div class="empty-state" style="padding:16px;"><span class="emoji">📊</span>记几天就能看到精力曲线啦</div>`;
+}
+
+/* ---------- 健康 · 药盒与指标 ---------- */
+function renderMedication(){
+  const meds=store.get('xhx_medication',[]);
+  const todayKey='xhx_med_done_'+todayStr();
+  let done=store.get(todayKey,[]);
+  if(meds.length===0){
+    $('medicationList').innerHTML=`<div class="empty-state" style="padding:16px;"><span class="emoji">💊</span>还没有药品<br>点击下方添加</div>`;
+    return;
+  }
+  $('medicationList').innerHTML=meds.map(m=>{
+    const isDone=done.includes(m.id);
+    return `<div class="check-item ${isDone?'done':''}" data-id="${m.id}">
+      <div class="checkbox">${isDone?'✓':''}</div>
+      <div class="check-text">💊 ${m.name} · ${m.time}</div>
+    </div>`;
+  }).join('');
+  $('medicationList').querySelectorAll('.check-item').forEach(el=>{
+    el.onclick=()=>{
+      const id=el.dataset.id;
+      let done=store.get(todayKey,[]);
+      if(done.includes(id)) done=done.filter(x=>x!==id);
+      else { done.push(id); toast('按时服药真棒！💖'); }
+      store.set(todayKey,done);
+      renderMedication();
+    };
+  });
+}
+function addMedication(){
+  const html=`
+    <div style="margin-bottom:10px;">
+      <label class="label">药品名称</label>
+      <input class="input" id="medName" placeholder="例如：维生素D">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="label">服药时间</label>
+      <input class="input" id="medTime" type="time" value="08:00">
+    </div>
+  `;
+  showModal('➕ 添加药品', html, (m)=>{
+    const name=m.querySelector('#medName').value.trim();
+    const time=m.querySelector('#medTime').value;
+    if(!name){ toast('请输入药品名称 💕'); return; }
+    const meds=store.get('xhx_medication',[]);
+    meds.push({id:'med'+Date.now(),name,time});
+    store.set('xhx_medication',meds);
+    renderMedication();
+    toast('已添加，记得按时吃哦 ✨');
+  });
+}
+function renderMetrics(){
+  const metrics=store.get('xhx_metrics',[]);
+  if(metrics.length===0){
+    $('metricChart').innerHTML=`<div class="empty-state" style="padding:16px;"><span class="emoji">📈</span>添加几条记录就能看到趋势啦</div>`;
+    return;
+  }
+  // 按类型分组
+  const types={};
+  metrics.forEach(m=>{ if(!types[m.type]) types[m.type]=[]; types[m.type].push(m); });
+  Object.values(types).forEach(arr=>arr.sort((a,b)=>a.date.localeCompare(b.date)));
+  let html='';
+  Object.entries(types).forEach(([type,arr])=>{
+    if(arr.length<2){
+      html+=`<div style="font-size:12px;color:var(--text-light);margin-bottom:8px;">${type}：${arr[arr.length-1].value}（最新）</div>`;
+      return;
+    }
+    const w=300,h=120,padding=28;
+    const values=arr.map(a=>parseFloat(a.value));
+    const min=Math.min(...values),max=Math.max(...values);
+    const range=max-min||1;
+    const points=arr.map((d,i)=>{
+      const x=padding+(i*(w-2*padding))/(arr.length-1);
+      const y=h-padding-((parseFloat(d.value)-min)/range)*(h-2*padding);
+      return {x,y,v:d.value,label:d.date};
+    });
+    const pathD=points.map((p,i)=>(i===0?'M':'L')+p.x+' '+p.y).join(' ');
+    const trend=values[values.length-1]<values[0]?'↓':'↑';
+    const trendColor=type==='体重'||type==='腰围'?(values[values.length-1]<values[0]?'#66BB6A':'#FF9800'):'#42A5F5';
+    html+=`<div style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <strong style="font-size:13px;">${type}</strong>
+        <span style="font-size:12px;color:${trendColor};">最新：${values[values.length-1]} ${trend}</span>
+      </div>
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+        <path d="${pathD}" fill="none" stroke="#8FCEDD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#B6E0E8" stroke="#fff" stroke-width="1.5"/>`).join('')}
+      </svg>
+    </div>`;
+  });
+  $('metricChart').innerHTML=html;
+}
+
+/* ---------- 刷新所有 ---------- */
+function refreshAll(){
+  renderTodo();
+  renderIEP();
+  renderDrafts();
+  renderEnergy();
+  renderWeekly();
+  renderInterview();
+  renderCases();
+  renderHealth();
+  renderMedication();
+  renderMetrics();
+}
+
+/* ---------- 事件绑定 ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  ensureChildren();
+  renderChildSwitcher();
+  $('headerGreet').textContent=randomGreet();
+
+  // Tab切换
+  document.querySelectorAll('.tab-item').forEach(t=>{
+    t.onclick=()=>{
+      document.querySelectorAll('.tab-item').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      $('tab-'+t.dataset.tab).classList.add('active');
+      $('headerGreet').textContent=randomGreet();
+    };
+  });
+
+  // 个案切换
+  $('childSelect').onchange=()=>{ currentChildId=$('childSelect').value; store.set('xhx_current_child',currentChildId); refreshAll(); };
+  $('childEditBtn').onclick=openChildEditor;
+
+  // 工作台
+  $('iepPrev').onclick=()=>{ iepMonthOffset--; renderIEP(); };
+  $('iepNext').onclick=()=>{ iepMonthOffset++; renderIEP(); };
+  $('checkToneBtn').onclick=()=>{
+    const text=$('draftInput').value.trim();
+    if(!text){ toast('先写点什么再检查哦 💕'); return; }
+    renderToneResult(checkTone(text));
+  };
+  $('saveDraftBtn').onclick=()=>{
+    const text=$('draftInput').value.trim();
+    if(!text){ toast('草稿是空的哦 💕'); return; }
+    const drafts=store.get('xhx_drafts',[]);
+    drafts.push({id:'d'+Date.now(),childId:currentChildId,content:text,date:todayDisplay()});
+    store.set('xhx_drafts',drafts);
+    renderDrafts();
+    toast('草稿已保存 ✨');
+  };
+
+  // 生活
+  $('editEnergyBtn').onclick=editEnergyList;
+  $('saveWeeklyBtn').onclick=()=>{
+    const plan=$('weeklyPlanInput').value.trim();
+    if(!plan){ toast('为自己做点什么吧 💃'); return; }
+    const w=getWeekRange();
+    const all=store.get('xhx_weekly_events',[]);
+    const idx=all.findIndex(e=>e.week===w.key);
+    if(idx>=0) all[idx].plan=plan;
+    else all.push({week:w.key,plan,done:false});
+    store.set('xhx_weekly_events',all);
+    renderWeekly();
+    toast('记下了！为自己骄傲 ✨');
+  };
+
+  // 自我提升
+  $('addCaseBtn').onclick=addCase;
+
+  // 健康
+  $('energyLevelInput').oninput=(e)=>{ $('energyValueDisplay').textContent=e.target.value; };
+  $('saveHealthBtn').onclick=()=>{
+    const key='xhx_health_'+todayStr();
+    const data={
+      sleep:$('sleepInput').value,
+      diet:$('dietInput').value,
+      energy:parseInt($('energyLevelInput').value)
+    };
+    store.set(key,data);
+    renderEnergyChart();
+    toast('今天的身体信号记下啦 🌱');
+  };
+  $('addMedBtn').onclick=addMedication;
+  $('addMetricBtn').onclick=()=>{
+    const type=$('metricType').value;
+    const value=$('metricValue').value.trim();
+    if(!value){ toast('请输入数值 💕'); return; }
+    const metrics=store.get('xhx_metrics',[]);
+    metrics.push({id:'m'+Date.now(),type,value,date:todayStr()});
+    store.set('xhx_metrics',metrics);
+    $('metricValue').value='';
+    renderMetrics();
+    toast('记录成功，慢慢会看到曲线的 ✨');
+  };
+
+  refreshAll();
+});
+
+// PWA安装提示
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; });
+</script>
+
+</body>
+</html>
